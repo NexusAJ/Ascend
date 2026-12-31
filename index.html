@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ascend: level-up system</title>
+<meta name="claude:search" content="A gamified habit and lifting tracker styled as a glowing RPG status window. Tick daily quests, mark habits you are avoiding, log lifts, earn XP and ranks, and watch progress on line and radar graphs.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a16;--card:#15132a;--ink:#f0ecff;--mute:#b0a8d8;--line:#6d55c8;--go:#c084fc;--blue:#67e8f9;--bad:#fb5577;--glow:#9d5cff3d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:600 17px/1.35 Rajdhani,system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#4c1d9588,transparent 30rem),repeating-linear-gradient(60deg,transparent 0 30px,#9d5cff0d 30px 31px),repeating-linear-gradient(-60deg,transparent 0 30px,#9d5cff0d 30px 31px),var(--bg)}
+main{max-width:30rem;margin:auto;padding:1rem .8rem 3rem}
+header{text-align:center}
+h1,h2,.big{font-family:Cinzel,serif;text-align:center}
+h1{font-size:2.3rem;margin:.5rem 0;color:#e4ccff;text-shadow:0 0 6px #c084fc,0 0 24px #7c3aed,0 3px 0 #4c1d95}
+h2{font-size:1.15rem;margin:0 0 .8rem;color:#e4ccff;text-shadow:0 0 12px var(--go)}
+h2::before,h2::after{content:" \2756 ";color:var(--blue)}
+section{position:relative;margin-top:1.2rem;padding:1rem;background:linear-gradient(160deg,#1d1940,var(--card) 55%);border:1px solid var(--line);box-shadow:0 0 20px var(--glow),inset 0 0 0 4px var(--bg),inset 0 0 0 5px #6d55c855,inset 0 0 30px var(--glow)}
+section::before,section::after{content:"";position:absolute;width:28px;height:28px;border:3px solid var(--blue);filter:drop-shadow(0 0 6px var(--go))}
+section::before{top:-3px;left:-3px;border-right:0;border-bottom:0}section::after{bottom:-3px;right:-3px;border-left:0;border-top:0}
+p{margin:.3rem 0;color:var(--mute)}
+.top{display:flex;gap:1rem;align-items:center}.top>div{flex:1;min-width:0}
+.orb{flex:0 0 8.5rem!important;height:8.5rem;border-radius:50%;display:grid;place-content:center;text-align:center;border:3px double var(--go);background:radial-gradient(circle,#4c1d95,#120f26 70%);box-shadow:0 0 24px var(--go),inset 0 0 20px var(--go)}
+.big{font-size:3.6rem;line-height:1;text-shadow:0 0 18px var(--blue)}
+.xp{height:13px;margin:.2rem 0 .5rem;padding:2px;border:1px solid var(--line);border-radius:9px;background:#0006}
+.xp i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7c3aed,#f0abfc,var(--blue));box-shadow:0 0 10px var(--go)}
+.xp.hp i{background:linear-gradient(90deg,#be123c,#fb923c)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:.4rem;align-items:center;padding:.45rem .5rem;margin-bottom:.35rem;border:1px solid #6d55c866;border-left:3px solid var(--go);background:#0005}li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.stat{display:block}.stat div{display:flex;justify-content:space-between;align-items:center}
+button,input,select{font:inherit;color:var(--ink);background:#0b0a16;border:1px solid var(--line);border-radius:3px;padding:.4rem .6rem;min-width:0}
+button{cursor:pointer;box-shadow:inset 0 0 10px var(--glow)}button.on{background:linear-gradient(#a855f7,#6d28d9);box-shadow:0 0 12px var(--go)}button.slip{background:var(--bad);color:#14040a}button:disabled{opacity:.35;cursor:default}
+.x{border:0;color:var(--mute);box-shadow:none}
+.add{display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap}.add input{flex:1;width:0}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+#cal span{padding:.35rem 0;border:1px solid #6d55c866;background:#0006}
+#cal .did{background:#7c3aed;box-shadow:0 0 9px var(--go)}#cal .bad{border:2px solid var(--bad)}#cal .now{outline:2px solid var(--blue)}
+svg{width:100%;display:block;fill:var(--ink);font-size:12px;filter:drop-shadow(0 0 5px var(--glow))}
+:root{padding-bottom:0}section[data-pg]{display:none}section.show{display:block}
+main{padding-bottom:6rem}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#0b0a16f2;border-top:2px solid var(--go);box-shadow:0 -4px 20px var(--glow)}
+nav a{flex:1;max-width:8rem;margin:auto;text-align:center;padding:.7rem 0;color:var(--mute);text-decoration:none;border:1px solid var(--line);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+nav a[aria-current]{background:linear-gradient(#a855f7,#5b21b6);color:#fff}
+nav svg{width:26px;height:26px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--blue)}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0a16">
+</head>
+<body>
+<main>
+<header><h1>ASCEND SYSTEM</h1><p>Player status window</p></header>
+<section data-pg="status">
+<div class="top"><div class="orb"><div class="big" id="rank"></div>RANK</div>
+<div><div id="lvl"></div><div class="xp"><i id="bar"></i></div><div id="hpt"></div><div class="xp hp"><i id="hp"></i></div><div id="title"></div></div></div>
+<p id="info"></p>
+</section>
+<section data-pg="status"><h2>Your details</h2>
+<div class="add"><label>Age <input id="age" type="number" min="13" max="100" style="width:4.5rem"></label><label>Height (cm) <input id="ht" type="number" style="width:5rem"></label><label>Weight (kg) <input id="bw" type="number" min="30" max="300" style="width:5rem"></label><select id="std" aria-label="Gender"><option value="1">Male</option><option value="0.65">Female</option></select></div>
+<p id="note"></p></section>
+<section data-pg="status"><h2>Muscle ranks</h2><div id="body"></div><p>Grey means no ranked lift logged yet.</p></section>
+<section data-pg="status"><h2>Attributes</h2>
+<svg id="radar" viewBox="0 0 300 240" role="img" aria-label="Attribute chart"></svg>
+<p id="pts"></p><ul id="stats"></ul></section>
+
+<section data-pg="quests"><h2>Daily quests</h2><ul id="quests"></ul>
+<div class="add"><input id="qn" maxlength="40" placeholder="New quest" aria-label="New quest"><select id="qs" aria-label="Attribute"></select><button id="qa">Add</button></div></section>
+
+<section data-pg="quests"><h2>Forbidden</h2><ul id="bans"></ul>
+<div class="add"><input id="bn" maxlength="40" placeholder="Something to quit" aria-label="Something to quit"><button id="ba">Add</button></div>
+<p>A slip costs some XP. It does not wipe your progress.</p></section>
+
+<section data-pg="progress"><h2 id="month"></h2><div id="cal"></div><p>Purple means XP earned. A red edge means a slip.</p></section>
+
+<section data-pg="progress"><h2>XP progression</h2><svg id="graph" viewBox="0 0 300 140" role="img" aria-label="Total XP over the last 30 days"></svg></section>
+
+<section data-pg="train"><h2>Workout</h2><div id="run"></div></section>
+<section data-pg="train"><h2>Routine builder</h2>
+<div class="add"><input id="rname" maxlength="30" placeholder="Name, e.g. Push day" aria-label="Routine name"></div>
+<div class="add"><select id="ex" aria-label="Exercise" style="width:100%"></select><input id="custom" maxlength="40" placeholder="Or type your own" aria-label="Custom exercise"></div>
+<div class="add"><label>Sets <input id="ns" type="number" value="3" style="width:3.5rem"></label><label>Reps <input id="lo" type="number" value="8" style="width:3.5rem"></label><label>to <input id="hi" type="number" value="12" style="width:3.5rem"></label><label>Rest (s) <input id="rest" type="number" value="120" style="width:4.5rem"></label><button id="addex">Add exercise</button></div>
+<ul id="draft" style="margin-top:.7rem"></ul><div class="add"><button id="saver">Save routine</button></div><p id="rmsg" role="status"></p></section>
+<section data-pg="train"><h2>Quick log and lift ranks</h2>
+
+<div class="add"><select id="lift" aria-label="Lift" style="width:100%"></select></div>
+<div class="add"><input id="kg" type="number" step="0.5" placeholder="kg" aria-label="Weight in kg"><input id="reps" type="number" placeholder="reps 1-12" aria-label="Reps"><button id="add">Log</button></div>
+<p id="msg" role="status"></p><ul id="ranks"></ul></section>
+<section data-pg="food"><h2>Daily goal</h2>
+<div class="add"><label>Loss per week <select id="loss"><option value="0">Maintain</option><option value="0.25">0.25 kg</option><option value="0.5">0.5 kg</option><option value="0.75">0.75 kg</option></select></label><label>Activity <select id="act"><option value="1.2">Mostly sitting</option><option value="1.375">Lightly active</option><option value="1.55">Active</option><option value="1.725">Very active</option></select></label></div>
+<p id="gnote"></p><ul id="totals"></ul></section>
+<section data-pg="food"><h2>Log food</h2>
+<div class="add"><select id="food" aria-label="Food or meal" style="width:100%"></select></div>
+<div class="add"><label>Grams <input id="grams" type="number" style="width:6rem"></label><button id="eat">Add to today</button></div>
+<ul id="eaten" style="margin-top:.7rem"></ul></section>
+<section data-pg="food"><h2>New food</h2><p>Values per 100 g, from the packet label.</p>
+<div class="add"><input id="fn" placeholder="Name" aria-label="Name" maxlength="40"></div>
+<div class="add" id="fvals"></div><div class="add"><button id="fsave">Save food</button></div><p id="fmsg" role="status"></p></section>
+<section data-pg="food"><h2>Build a meal</h2>
+<div class="add"><input id="mn" placeholder="Meal name" aria-label="Meal name" maxlength="40"></div>
+<div class="add"><select id="ing" aria-label="Ingredient" style="width:100%"></select></div>
+<div class="add"><label>Grams <input id="ig" type="number" style="width:6rem"></label><button id="iadd">Add ingredient</button></div>
+<ul id="parts" style="margin-top:.7rem"></ul><div class="add"><label>Portions it makes <input id="srv" type="number" value="1" style="width:4rem"></label><button id="msave">Save meal</button></div><p id="mmsg" role="status"></p></section>
+<section data-pg="progress"><h2>Weight</h2>
+<svg id="wgraph" viewBox="0 0 300 140" role="img" aria-label="Weight over time"></svg>
+<div class="add"><input id="wt" type="number" step="0.1" placeholder="Today's weight (kg)" aria-label="Today's weight in kg"><button id="wadd">Log weight</button></div></section>
+<section data-pg="progress"><h2>Muscle strength</h2>
+<div class="add"><select id="mg" aria-label="Muscle group" style="width:100%"></select></div>
+<svg id="mgraph" viewBox="0 0 300 140" role="img" aria-label="Strength score over time"></svg>
+<p id="mnote"></p></section>
+</main>
+<nav><a href="#status" aria-label="Status" title="Status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 4-7 8-7s7 2 8 7"/></svg></a><a href="#quests" aria-label="Quests" title="Quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 14l3 3 5-6"/></svg></a><a href="#train" aria-label="Train" title="Train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg></a><a href="#progress" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-7"/></svg></a><a href="#food" aria-label="Food" title="Food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v6a3 3 0 006 0V3M8 3v18M18 21V3c-3 2-4 6-3 11h3"/></svg></a></nav>
+<script>
+const $=id=>document.getElementById(id);
+const STD={m:{bench:[.5,1,1.25,1.5,2],squat:[.75,1.25,1.75,2.25,2.75],dead:[1,1.5,2,2.5,3.25],ohp:[.35,.55,.8,1.05,1.35],row:[.5,.75,1,1.5,1.75]},
+f:{bench:[.3,.5,.75,1.1,1.45],squat:[.5,.75,1.25,1.75,2.25],dead:[.75,1,1.5,2,2.5],ohp:[.2,.35,.5,.75,1],row:[.25,.4,.65,.9,1.2]}};
+const LIFTS={"Barbell bench press":["bench",1],"Incline barbell press":["bench",.85],"Dumbbell bench press":["bench",.4],"Incline dumbbell press":["bench",.35],"Close-grip bench press":["bench",.85],"Skull crusher":["bench",.4],"Overhead press":["ohp",1],"Seated dumbbell shoulder press":["ohp",.43],"Back squat":["squat",1],"Front squat":["squat",.82],"Hack squat":["squat",1.1],"Leg press":["squat",1.75],"Hip thrust":["squat",1.3],"Deadlift":["dead",1],"Romanian deadlift":["dead",.8],"Barbell row":["row",1],"Pendlay row":["row",.95],"Wide-grip lat pulldown":["row",.9],"Seated cable row":["row",1],"Barbell curl":["row",.5],"EZ-bar curl":["row",.48],"Preacher curl":["row",.42],"Barbell shrug":["row",1.65]};
+const LIB={Chest:"Barbell bench press|Incline barbell press|Dumbbell bench press|Incline dumbbell press|Machine chest press|Smith machine incline press|Seated cable fly|Cable crossover|Pec deck|Dumbbell fly|Weighted dip|Push-up|Deficit push-up",
+Back:"Pull-up|Chin-up|Wide-grip lat pulldown|Neutral-grip lat pulldown|One-arm lat pulldown|Chest-supported row|Barbell row|Pendlay row|Meadows row|One-arm dumbbell row|Seated cable row|T-bar row|Cable pullover|Machine pulldown|Barbell shrug|Back extension",
+Shoulders:"Overhead press|Seated dumbbell shoulder press|Machine shoulder press|Arnold press|Cable lateral raise|Behind-the-back cable lateral raise|Dumbbell lateral raise|Machine lateral raise|Cable Y raise|Reverse pec deck|Reverse cable crossover|Face pull|Upright row",
+Biceps:"Bayesian cable curl|Preacher curl|Incline dumbbell curl|EZ-bar curl|Barbell curl|Dumbbell curl|Hammer curl|Cable curl|Concentration curl|Spider curl|Reverse curl",
+Triceps:"Overhead cable triceps extension|Cable pressdown|Skull crusher|Close-grip bench press|Close-grip push-up|Bench dip|JM press|Dumbbell triceps kickback",
+"Quads and glutes":"Back squat|Front squat|Hack squat|Pendulum squat|Smith machine squat|Leg press|Bulgarian split squat|Walking lunge|Leg extension|Sissy squat|Goblet squat|Hip thrust|Step-up|Cable kickback|Hip abduction machine|Hip adduction machine",
+"Hamstrings and calves":"Deadlift|Romanian deadlift|Stiff-leg deadlift|Good morning|Seated leg curl|Lying leg curl|Nordic curl|Glute-ham raise|Standing calf raise|Seated calf raise|Leg press calf raise",
+Core:"Cable crunch|Hanging leg raise|Ab wheel rollout|Decline crunch|Plank|Pallof press|Roman chair leg raise"};
+const R=["E","D","C","B","A","S"],LV=[1,4,8,14,22,32];
+let data={sets:[],bw:75,std:"1"};
+try{data=Object.assign(data,JSON.parse(localStorage.getItem("summit"))||{})}catch(e){}
+data.quests=data.quests||[{id:"q1",n:"50 push-ups",s:"STR"},{id:"q2",n:"Walk or run 2 km",s:"VIT"},{id:"q3",n:"Read 10 pages",s:"INT"},{id:"q4",n:"Make your bed",s:"WILL"}];
+data.bans=data.bans||[{id:"b1",n:"No goon"},{id:"b2",n:"No doomscrolling"}];
+data.log=data.log||{};data.sets.forEach(s=>{if(s.lift=="Bench press")s.lift="Barbell bench press"});data.pts=data.pts||{};
+const S={STR:"Strength",AGI:"Agility",VIT:"Vitality",INT:"Intelligence",PER:"Perception",WILL:"Willpower",CHA:"Charisma",WLT:"Wealth"};
+if(!data.v2){data.v2=1;data.quests.push({id:"q5",n:"10 minutes of stretching",s:"AGI"},{id:"q6",n:"10 minutes of meditation",s:"PER"},{id:"q7",n:"Message a friend",s:"CHA"},{id:"q8",n:"Note what you spent",s:"WLT"})}
+const save=()=>{try{localStorage.setItem("summit",JSON.stringify(data))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const key=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const orm=s=>s.reps==1?s.kg:s.kg*(1+s.reps/30);
+function dayXP(k){
+  const lifts=data.sets.filter(s=>key(new Date(s.t))==k).length;
+  return Object.values(data.log[k]||{}).reduce((a,e)=>a+e.x,0)+5*Math.min(lifts,10);
+}
+const COL=["#64748b","#22c55e","#06b6d4","#6366f1","#d946ef","#fbbf24"];
+function drawBody(rk){
+  const c=g=>rk[g]==null?"#453f75":COL[rk[g]];
+  const p=(g,d)=>`<path d="${d}" fill="${c(g)}" stroke="#0b0a16" stroke-width="1.2" stroke-linejoin="round"><title>${g}: ${rk[g]==null?"unranked":R[rk[g]]+" rank"}</title></path>`;
+  const skin=d=>`<path d="${d}" fill="#2b2654" stroke="#a78bfa" stroke-width=".8"/>`;
+  const fig=(x,back)=>{
+    const half=skin("M0 36H9L12 46Q34 47 40 58Q47 70 46 86L52 108L60 146Q66 158 59 166Q52 166 51 154L40 118L33 92L28 80L22 112Q22 126 27 144Q33 170 26 204Q30 226 22 262L26 278H10L9 250Q5 226 9 206Q3 180 0 156Z")+
+    p("Shoulders","M22 49Q39 48 42 64L43 76Q34 72 31 66Q28 56 19 52Z")+
+    p(back?"Triceps":"Biceps","M33 70Q42 73 44 82L49 102Q42 109 39 101L32 82Z")+
+    p(back?"Biceps":"Triceps","M45 81L48 89L50 101L47 99Z")+
+    skin("M42 109L50 106L58 142L52 146Z")+
+    (back?p("Back","M1 40L10 47L22 51L8 66L1 92Z")+p("Back","M10 67L28 63Q31 82 20 106L5 126L3 96Z")+p("Back","M1 108L5 130L1 140Z")+
+      p("Quads and glutes","M1 141Q17 134 26 147Q28 164 14 170Q2 170 1 160Z")+p("Hamstrings and calves","M4 174Q17 170 27 169Q29 188 24 202L10 204Q5 190 4 174Z")+p("Hamstrings and calves","M10 214Q20 208 26 215Q29 232 21 248H14Q8 230 10 214Z")
+    :p("Back","M11 44L22 49L10 51Z")+p("Chest","M1 54Q17 48 29 59Q32 72 24 80Q11 85 1 77Z")+
+      [0,1,2,3].map(i=>p("Core",`M1 ${84+i*13}H12Q14 ${89+i*13} 11 ${95+i*13}H1Z`)).join("")+p("Core","M15 85L26 84L21 122L14 136Z")+
+      p("Quads and glutes","M5 146L25 143Q33 168 25 200L18 203Q8 184 5 146Z")+p("Quads and glutes","M2 156Q9 176 15 200L9 204Q2 184 2 156Z")+
+      p("Hamstrings and calves","M11 215Q22 210 26 222Q26 236 20 252L15 250Q10 232 11 215Z"));
+    return `<g transform="translate(${x} 0)">${half}<g transform="scale(-1 1)">${half}</g><ellipse cy="22" rx="12" ry="15" fill="#2b2654" stroke="#a78bfa" stroke-width=".8"/></g>`};
+  $("body").innerHTML=`<svg viewBox="0 0 300 298" role="img" aria-label="Muscle rank model, front and back">${fig(75)}${fig(225,1)}<text x="75" y="294" text-anchor="middle">Front</text><text x="225" y="294" text-anchor="middle">Back</text></svg><p>${Object.keys(LIB).map(g=>`${g}: <b style="color:${rk[g]==null?"inherit":COL[rk[g]]}">${rk[g]==null?"-":R[rk[g]]}</b>`).join(" · ")}</p>`;
+}
+function chart(id,pts,unit,lo,hi){
+  const day=k=>new Date(k+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  const xy=pts.map(([k,v],i)=>[pts.length<2?150:12+i*276/(pts.length-1),115-(v-lo)/(hi-lo)*95]);
+  $(id).innerHTML=pts.length?`<path d="M8 115H292M8 20H292" stroke="#6d55c8" fill="none"/><polyline points="${xy.join(" ")}" fill="none" stroke="#67e8f9" stroke-width="3"/>${xy.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#f0abfc"/>`).join("")}<text x="8" y="14">${hi} ${unit}</text><text x="292" y="14" text-anchor="end">Now: ${pts[pts.length-1][1]} ${unit}</text><text x="8" y="111">${lo}</text><text x="8" y="133">${day(pts[0][0])}</text><text x="292" y="133" text-anchor="end">${day(pts[pts.length-1][0])}</text>`:'<text x="150" y="70" text-anchor="middle">No entries yet</text>';
+}
+function drawGraphs(){
+  data.weights=data.weights||{};
+  const w=Object.entries(data.weights).sort(),vals=w.map(e=>e[1]);
+  chart("wgraph",w,"kg",w.length?Math.floor(Math.min(...vals))-2:0,w.length?Math.ceil(Math.max(...vals))+2:1);
+  if(!$("mg").innerHTML)$("mg").innerHTML=["Full body",...Object.keys(LIB)].map(g=>`<option>${g}</option>`).join("");
+  const pick=$("mg").value||"Full body",tab=STD[data.std=="1"?"m":"f"],age=+data.age||30,af=age<18?.84:age<24?.97:age<40?1:age<50?.93:age<60?.87:age<70?.78:.68;
+  const best={},days={};
+  [...data.sets].sort((a,b)=>a.t-b.t).forEach(s=>{
+    const std=LIFTS[s.lift];if(!std||s.reps>12)return;
+    const score=orm(s)/(tab[std[0]][4]*std[1]*af*data.bw)*100;
+    const gs=Object.keys(LIB).filter(g=>LIB[g].split("|").includes(s.lift));if(s.lift=="Deadlift")gs.push("Back");
+    gs.forEach(g=>best[g]=Math.max(best[g]||0,score));
+    const v=pick=="Full body"?Object.values(best):best[pick]?[best[pick]]:[];
+    if(v.length)days[key(new Date(s.t))]=Math.round(v.reduce((a,x)=>a+x,0)/v.length);
+  });
+  const m=Object.entries(days);
+  chart("mgraph",m,"pts",0,Math.max(100,...m.map(e=>e[1])));
+  $("mnote").textContent="Strength score from your logged lifts: 100 is elite level. It shows strength, not measured muscle size.";
+}
+function draw(){
+  drawGraphs();
+  const days=[...new Set([...Object.keys(data.log),...data.sets.map(s=>key(new Date(s.t)))])].sort();
+  const start=new Date();start.setDate(start.getDate()-29);
+  const series=[];let total=0,i=0;
+  for(let n=0;n<30;n++){
+    const d=new Date(start);d.setDate(d.getDate()+n);const k=key(d);
+    while(i<days.length&&days[i]<=k)total=Math.max(0,total+dayXP(days[i++]));
+    series.push(total);
+  }
+  const lvl=Math.floor(total/200)+1,r=LV.filter(l=>lvl>=l).length-1;
+  $("lvl").textContent="Level "+lvl;$("rank").textContent=R[r];$("bar").style.width=(total%200)/2+"%";
+  $("info").textContent=`${total%200} / 200 XP to level ${lvl+1}. `+(r<5?`Rank ${R[r+1]} at level ${LV[r+1]}.`:"Top rank reached.");
+  $("title").textContent="Title: "+["Awakened","Challenger","Hunter of Habits","Iron Will","Elite","Ascendant"][r];
+  let slips=0;for(let n=0;n<7;n++){const d=new Date();d.setDate(d.getDate()-n);slips+=Object.values(data.log[key(d)]||{}).filter(e=>e.x<0).length}
+  const hp=Math.max(0,500-50*slips);$("hpt").textContent=`HP ${hp} / 500`;$("hp").style.width=hp/5+"%";
+
+  const names=Object.keys(S),st={};names.forEach(n=>st[n]=10+(data.pts[n]||0));
+  Object.values(data.log).forEach(d=>Object.values(d).forEach(e=>{if(e.x>0)st[e.s]++}));
+  st.STR+=Math.floor(data.sets.length/5);
+  const age=+data.age||30,af=age<18?.84:age<24?.97:age<40?1:age<50?.93:age<60?.87:age<70?.78:.68;
+  const tab=STD[data.std=="1"?"m":"f"];
+  const info=Object.entries(LIFTS).map(([n,[par,sc]])=>{const best=Math.max(0,...data.sets.filter(s=>s.lift==n&&s.reps<=12).map(orm));
+    return {n,best,r:best?tab[par].filter(c=>best>=c*sc*af*data.bw).length:-1}});
+  const rk={};info.forEach(x=>{if(x.r<0)return;const g=Object.keys(LIB).filter(g=>LIB[g].split("|").includes(x.n));if(x.n=="Deadlift")g.push("Back");g.forEach(k=>rk[k]=Math.max(rk[k]??0,x.r))});
+  const got=Object.values(rk);if(got.length)st.STR+=Math.round(got.reduce((a,v)=>a+v,0)/got.length*20);
+  drawBody(rk);
+  $("note").textContent=age<18?"Under 18: skip max-effort testing and lift with a coach or trained adult.":"Ranks adjust for weight, age and gender. Height is used for your food goal, not for ranks.";
+  const max=200,pt=(a,f)=>[150+Math.sin(a*Math.PI/4)*85*f,120-Math.cos(a*Math.PI/4)*85*f];
+  const poly=f=>names.map((n,a)=>pt(a,Math.min(1,f(n)))).join(" ");
+  $("radar").innerHTML=[.25,.5,.75,1].map(f=>`<polygon points="${poly(()=>f)}" fill="none" stroke="#6d55c8"/>`).join("")+
+    names.map((n,a)=>`<path d="M150 120L${pt(a,1)}" stroke="#6d55c855"/>`).join("")+
+    `<polygon points="${poly(n=>st[n]/max)}" fill="#a855f766" stroke="#f0abfc" stroke-width="2"/>`+
+    names.map((n,a)=>{const[x,y]=pt(a,1.25);return `<circle cx="${pt(a,Math.min(1,st[n]/max))[0]}" cy="${pt(a,Math.min(1,st[n]/max))[1]}" r="3.5" fill="#67e8f9"/><text x="${x}" y="${y+4}" text-anchor="middle">${n}</text>`}).join("");
+  const free=Math.max(0,3*(lvl-1)-Object.values(data.pts).reduce((a,v)=>a+v,0));
+  $("pts").textContent=`Skill points to spend: ${free}. You get 3 per level.`;
+  $("stats").innerHTML=names.map(n=>`<li class="stat"><div><span>${S[n]}</span><span>${st[n]} / ${max} <button data-p="${n}" aria-label="Add a point to ${S[n]}" ${free?"":"disabled"}>+</button></span></div><div class="xp"><i style="width:${Math.min(100,st[n]/max*100)}%"></i></div></li>`).join("");
+
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  $("month").textContent=now.toLocaleDateString("en-GB",{month:"long"});
+  $("cal").innerHTML=["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<b>${d}</b>`).join("")+"<i></i>".repeat((new Date(y,m,1).getDay()+6)%7)+
+    Array.from({length:new Date(y,m+1,0).getDate()},(_,n)=>{const k=key(new Date(y,m,n+1)),e=Object.values(data.log[k]||{}),did=e.some(v=>v.x>0)||data.sets.some(s=>key(new Date(s.t))==k);
+      return `<span class="${did?"did":""} ${e.some(v=>v.x<0)?"bad":""} ${n+1==now.getDate()?"now":""}">${n+1}</span>`}).join("");
+
+  const top=Math.max(100,...series),line=series.map((v,n)=>`${8+n*284/29},${115-v/top*95}`).join(" ");
+  $("graph").innerHTML=`<path d="M8 115H292M8 20H292" stroke="var(--line)" fill="none"/><polyline points="${line}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/><text x="8" y="14">${top} XP</text><text x="8" y="133">30 days ago</text><text x="292" y="133" text-anchor="end">Today</text>`;
+
+  const t=data.log[key()]||{};
+  $("quests").innerHTML=data.quests.map(q=>`<li><span>${esc(q.n)} (${q.s})</span><button data-q="${q.id}" class="${t[q.id]?"on":""}" aria-pressed="${!!t[q.id]}">${t[q.id]?"Done":"+20 XP"}</button><button class="x" data-dq="${q.id}" aria-label="Remove quest">✕</button></li>`).join("");
+  $("bans").innerHTML=data.bans.map(b=>{const x=t[b.id]?t[b.id].x:0;return `<li><span>${esc(b.n)}</span><button data-c="${b.id}" class="${x>0?"on":""}" aria-pressed="${x>0}">Held</button><button data-s="${b.id}" class="${x<0?"slip":""}" aria-pressed="${x<0}">Slipped</button><button class="x" data-db="${b.id}" aria-label="Remove">✕</button></li>`}).join("");
+
+  $("ranks").innerHTML=info.map(x=>`<li><span>${x.n}</span><b>${x.best?`${R[x.r]} rank, ${Math.round(x.best)} kg`:"Unranked"}</b></li>`).join("");
+}
+document.querySelector("main").addEventListener("click",e=>{
+  const d=e.target.dataset,k=key();
+  const set=(id,x,s)=>{const day=data.log[k]=data.log[k]||{};if(day[id]&&day[id].x==x)delete day[id];else day[id]={x,s}};
+  if(d.p)data.pts[d.p]=(data.pts[d.p]||0)+1;
+  else if(d.q)set(d.q,20,data.quests.find(q=>q.id==d.q).s);
+  else if(d.c)set(d.c,25,"WILL");
+  else if(d.s)set(d.s,-30,"WILL");
+  else if(d.dq)data.quests=data.quests.filter(q=>q.id!=d.dq);
+  else if(d.db)data.bans=data.bans.filter(b=>b.id!=d.db);
+  else if(e.target.id=="qa"||e.target.id=="ba"){
+    const quest=e.target.id=="qa",box=$(quest?"qn":"bn"),n=box.value.trim();if(!n)return;
+    (quest?data.quests:data.bans).push({id:"i"+Date.now(),n,s:$("qs").value});box.value="";
+  }else if(e.target.id=="add"){
+    const kg=+$("kg").value,reps=+$("reps").value;
+    if(!(kg>0&&kg<=500&&Number.isInteger(reps)&&reps>=1&&reps<=12)){$("msg").textContent="Enter up to 500 kg and 1 to 12 whole reps.";return}
+    data.sets.push({lift:$("lift").value,kg,reps,t:Date.now()});$("msg").textContent="Set logged.";
+  }else return;
+  save();draw();
+});
+$("qs").innerHTML=Object.keys(S).map(s=>`<option>${s}</option>`).join("");
+$("bw").value=data.bw;$("std").value=data.std;
+$("age").value=data.age||"";$("ht").value=data.ht||"";
+for(const id of["age","ht","bw","std"])$(id).onchange=()=>{const v=$(id).value;if(+v>0){data[id]=id=="std"?v:+v;save();draw()}};
+draw();
+
+data.routines=data.routines||[];
+let draft=[],timer;
+$("ex").innerHTML=Object.entries(LIB).map(([g,l])=>`<optgroup label="${g}">${l.split("|").map(n=>`<option>${n}</option>`).join("")}</optgroup>`).join("");
+$("lift").innerHTML=$("ex").innerHTML;
+const item=(x)=>`${esc(x.n)}: ${x.sets} × ${x.lo}-${x.hi}, ${x.rest}s rest`;
+function drawDraft(){$("draft").innerHTML=draft.map((x,i)=>`<li><span>${item(x)}</span><button class="x" data-rx="${i}" aria-label="Remove">✕</button></li>`).join("")}
+function drawRun(){
+  clearInterval(timer);const u=data.run,el=$("run");
+  if(!u){el.innerHTML=data.routines.length?"<ul>"+data.routines.map((r,i)=>`<li><span><b>${esc(r.name)}</b><br>${r.list.length} exercises</span><button data-go="${i}">Start routine</button><button data-ed="${i}">Edit</button><button class="x" data-del="${i}" aria-label="Delete routine">✕</button></li>`).join("")+"</ul>":"<p>No routines yet. Build one below.</p>";return}
+  const x=u.list[u.i],nx=u.list[u.i+1];
+  el.innerHTML=`<p>${esc(u.name)}: exercise ${u.i+1} of ${u.list.length}</p><h2>${esc(x.n)}</h2><p>Set ${u.set} of ${x.sets}. Aim for ${x.lo}-${x.hi} reps, rest ${x.rest}s.</p><p id="clock"></p>
+  <div class="add"><input id="wkg" type="number" step="0.5" placeholder="kg (0 = bodyweight)" aria-label="Weight in kg"><input id="wr" type="number" placeholder="reps" aria-label="Reps"></div>
+  <div class="add"><button id="done">Finish set</button><button id="skip">Skip exercise</button><button id="quit">End workout</button></div><p>Next: ${nx?esc(nx.n):"last exercise"}</p>`;
+  const tick=()=>{const s=Math.ceil((u.until-Date.now())/1000);$("clock").textContent=s>0?`Rest: ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"Ready for your set";if(s<=0)clearInterval(timer)};
+  timer=setInterval(tick,500);tick();
+}
+const nextEx=()=>{const u=data.run;u.i++;u.set=1;if(u.i>=u.list.length){data.run=null}};
+document.querySelector("main").addEventListener("click",e=>{
+  const t=e.target,d=t.dataset,u=data.run;
+  if(t.id=="addex"){
+    const n=$("custom").value.trim()||$("ex").value,sets=+$("ns").value,lo=+$("lo").value,hi=+$("hi").value,rest=+$("rest").value;
+    if(!(sets>0&&lo>0&&hi>=lo&&rest>=0)){$("rmsg").textContent="Check sets, reps and rest.";return}
+    draft.push({n,sets,lo,hi,rest});$("custom").value="";$("rmsg").textContent="";drawDraft();return;
+  }
+  if(d.rx){draft.splice(+d.rx,1);drawDraft();return}
+  if(t.id=="saver"){
+    const name=$("rname").value.trim();if(!name||!draft.length){$("rmsg").textContent="Add a name and at least one exercise.";return}
+    const i=data.routines.findIndex(r=>r.name==name),r={name,list:draft};
+    if(i<0)data.routines.push(r);else data.routines[i]=r;
+    draft=[];$("rname").value="";drawDraft();$("rmsg").textContent="Routine saved.";
+  }else if(d.ed){const r=data.routines[d.ed];$("rname").value=r.name;draft=r.list.map(x=>({...x}));drawDraft();$("rname").scrollIntoView();return}
+  else if(d.del)data.routines.splice(+d.del,1);
+  else if(d.go){const r=data.routines[d.go];data.run={name:r.name,list:r.list,i:0,set:1,until:0}}
+  else if(t.id=="done"){
+    const kg=+$("wkg").value,reps=+$("wr").value,x=u.list[u.i];
+    if(!($("wkg").value!==""&&kg>=0&&Number.isInteger(reps)&&reps>0))return $("clock").textContent="Enter weight and reps first.";
+    data.sets.push({lift:x.n,kg,reps,t:Date.now()});
+    u.until=Date.now()+x.rest*1000;if(++u.set>x.sets)nextEx();
+  }else if(t.id=="skip")nextEx();
+  else if(t.id=="quit")data.run=null;
+  else return;
+  save();draw();drawRun();
+});
+function nav(){const p=["status","quests","train","progress","food"].includes(location.hash.slice(1))?location.hash.slice(1):"status";
+  document.querySelectorAll("section[data-pg]").forEach(s=>s.classList.toggle("show",s.dataset.pg==p));
+  document.querySelectorAll("nav a").forEach(a=>a.hash=="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)}
+
+const KEYS=["kcal","protein","carbs","fat","fibre"],NAMES=["Calories (kcal)","Protein (g)","Carbs (g)","Fat (g)","Fibre (g)"];
+// name, per 100 g: kcal, protein, carbs, fat, fibre, typical portion g (approximate)
+const BASE=[["Chicken breast, cooked",165,31,0,3.6,0,120],["White rice, cooked",130,2.7,28,.3,.4,180],["Pasta, cooked",158,5.8,31,.9,1.8,180],["Egg",143,12.6,.7,9.5,0,50],["Semi-skimmed milk",47,3.5,4.8,1.7,0,200],["Oats, dry",379,13,67,6.5,10,40],["Wholemeal bread",247,13,41,3.4,7,40],["Banana",89,1.1,23,.3,2.6,120],["Apple",52,.3,14,.2,2.4,150],["Potato, boiled",87,1.9,20,.1,1.8,175],["Greek yoghurt, plain",97,9,4,5,0,150],["Cheddar cheese",403,25,1.3,33,0,30],["Beef mince, 5% fat, cooked",170,26,0,7,0,125],["Salmon, cooked",208,22,0,13,0,120],["Broccoli, cooked",35,2.4,7,.4,3.3,80],["Olive oil",884,0,0,100,0,14]].map(([n,kcal,protein,carbs,fat,fibre,portion])=>({n,kcal,protein,carbs,fat,fibre,portion}));
+data.foods=data.foods||[];data.meals=data.meals||{};
+let parts=[];
+const all=()=>[...data.foods,...BASE.filter(b=>!data.foods.some(f=>f.n==b.n))];
+const find=n=>all().find(f=>f.n==n);
+$("fvals").innerHTML=[...NAMES,"Usual portion (g)"].map((l,i)=>`<label>${l} <input id="f${i}" type="number" step="0.1" style="width:5.5rem"></label>`).join("");
+function goal(){
+  const age=+data.age,ht=+data.ht,w=+data.bw,male=data.std=="1";
+  if(!(age&&ht&&w))return {note:"Add your age, height and weight on the Status page to get a goal."};
+  if(age<18)return {note:"Under 18, this app doesn't set calorie or weight-loss targets, because your body is still growing. You can still log food. Ask a parent and a doctor if weight is a worry."};
+  const tdee=(10*w+6.25*ht-5*age+(male?5:-161))*+(data.act||1.375),bmi=w/(ht/100)**2;
+  let loss=+(data.loss||0),note="This is an estimate, not medical advice.";
+  if(loss&&bmi<20){loss=0;note="Your weight is already at the lower end for your height, so this shows maintenance. A doctor can advise."}
+  if(loss>w*.0075){loss=w*.0075;note="The weekly loss was lowered to a gentler rate for your size."}
+  const min=male?1500:1200;let kcal=tdee-loss*1100;
+  if(loss&&kcal<min){kcal=Math.min(min,tdee);note="The goal is held at a minimum level, so loss will be slower than chosen."}
+  const protein=Math.min(1.6*w,kcal*.3/4),fat=kcal*.3/9;
+  return {note,g:{kcal,protein,fat,carbs:(kcal-protein*4-fat*9)/4,fibre:30}};
+}
+function drawFood(){
+  const k=key(),log=data.meals[k]||[],g=goal();
+  $("gnote").textContent=g.note;
+  $("totals").innerHTML=KEYS.map((x,i)=>{const v=Math.round(log.reduce((a,e)=>a+e[x],0)),t=g.g&&Math.round(g.g[x]);return `<li class="stat"><div><span>${NAMES[i]}</span><span>${v}${t?" / "+t:""}</span></div>${t?`<div class="xp"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`:""}</li>`}).join("");
+  $("eaten").innerHTML=log.map((e,i)=>`<li><span>${esc(e.n)}, ${e.grams} g (${Math.round(e.kcal)} kcal)</span><button class="x" data-eat="${i}" aria-label="Remove">✕</button></li>`).join("");
+  const keep=[$("food").value,$("ing").value],opts=all().map(f=>`<option>${esc(f.n)}</option>`).join("");
+  $("food").innerHTML=$("ing").innerHTML=opts;
+  ["food","ing"].forEach((id,i)=>{if(find(keep[i]))$(id).value=keep[i]});
+  $("parts").innerHTML=parts.map((x,i)=>`<li><span>${esc(x.n)}, ${x.grams} g</span><button class="x" data-part="${i}" aria-label="Remove">✕</button></li>`).join("");
+}
+const portion=(sel,box)=>{const f=find($(sel).value);if(f)$(box).value=Math.round(f.portion)};
+$("food").onchange=()=>portion("food","grams");$("ing").onchange=()=>portion("ing","ig");
+for(const id of["loss","act"]){$(id).value=data[id]||(id=="act"?"1.375":"0");$(id).onchange=()=>{data[id]=$(id).value;save();drawFood()}}
+document.querySelector("main").addEventListener("click",e=>{
+  const t=e.target,d=t.dataset,k=key();
+  if(t.id=="eat"){
+    const f=find($("food").value),grams=+$("grams").value;if(!f||!(grams>0))return;
+    const row={n:f.n,grams};KEYS.forEach(x=>row[x]=f[x]*grams/100);(data.meals[k]=data.meals[k]||[]).push(row);
+  }else if(d.eat)data.meals[k].splice(+d.eat,1);
+  else if(t.id=="fsave"){
+    const n=$("fn").value.trim(),v=[0,1,2,3,4,5].map(i=>+$("f"+i).value);
+    if(!n||$("f0").value===""||v.some(x=>x<0)||v[0]>900||v[1]+v[2]+v[3]>100||!(v[5]>0)){$("fmsg").textContent="Check the name, calories, nutrients and portion size.";return}
+    const f={n,portion:v[5]};KEYS.forEach((x,i)=>f[x]=v[i]);data.foods=[f,...data.foods.filter(o=>o.n!=n)];
+    $("fn").value="";[0,1,2,3,4,5].forEach(i=>$("f"+i).value="");$("fmsg").textContent="Food saved.";
+  }else if(t.id=="iadd"){const grams=+$("ig").value;if(!(grams>0))return;parts.push({n:$("ing").value,grams})}
+  else if(d.part)parts.splice(+d.part,1);
+  else if(t.id=="msave"){
+    const n=$("mn").value.trim(),srv=+$("srv").value,total=parts.reduce((a,x)=>a+x.grams,0);
+    if(!n||!total||!(srv>0)){$("mmsg").textContent="Add a name, ingredients and portions.";return}
+    const f={n,portion:total/srv};KEYS.forEach(x=>f[x]=parts.reduce((a,q)=>a+find(q.n)[x]*q.grams,0)/total);
+    data.foods=[f,...data.foods.filter(o=>o.n!=n)];parts=[];$("mn").value="";$("mmsg").textContent="Meal saved. Pick it under Log food.";
+  }else if(t.id=="x")return;
+  else return;
+  save();drawFood();
+});
+for(const id of["age","ht","bw","std"])$(id).addEventListener("change",drawFood);
+drawFood();portion("food","grams");portion("ing","ig");
+$("mg").onchange=drawGraphs;
+$("wadd").onclick=()=>{const v=+$("wt").value;if(!(v>=30&&v<=300))return;data.weights[key()]=v;data.bw=v;$("bw").value=v;$("wt").value="";save();draw();drawFood()};
+$("bw").addEventListener("change",()=>{const v=+$("bw").value;if(v>=30&&v<=300){data.weights[key()]=v;save();draw()}});
+addEventListener("hashchange",nav);nav();drawRun();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
